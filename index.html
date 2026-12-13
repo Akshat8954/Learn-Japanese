@@ -10,6 +10,21 @@
 <body>
 <div id="app"><p class="loading">Loading…</p></div>
 <div id="player" hidden></div>
+<script>
+var problem = '';
+addEventListener('error', function (e) { if (e.message) problem = e.message; }, true);
+setTimeout(async function () {
+  var el = document.querySelector('#app .loading');
+  if (!el) return;
+  var missing = [];
+  for (var name of ["app.js","audio-index.json","audio.bin","audio.json","content.json","index.html","sql-wasm.js","sql-wasm.wasm","strokes.json","styles.css","index.html"]) {
+    try { if (!(await fetch(name, { method: 'HEAD', cache: 'no-store' })).ok) missing.push(name); } catch (e) { missing.push(name); }
+  }
+  el.textContent = missing.length ? 'Your site is missing these files: ' + missing.join(', ') + '. Upload them into the same place as index.html, with exactly these names.'
+    : problem ? 'The app could not start in this browser: ' + problem
+    : 'All files are there but the app is still loading. It downloads about 6 MB, so wait a minute on a slow connection, then reload.';
+}, 10000);
+</script>
 <script src="sql-wasm.js"></script>
 <script type="module" src="app.js"></script>
 <p style="text-align:center;font-size:.8rem;opacity:.7"><a href="CREDITS.md">Credits and licences</a></p>
